@@ -69,22 +69,25 @@ export function registerServerIpc(
       }
       const report = await envDetector.getEnvironmentReport(id)
 
-      // Fetch user containers (exclude TrueNAS built-in ix- apps)
+      // Fetch all containers, split into user and TrueNAS system
       let containers: Array<{ name: string; image: string; status: string; ports: string; state: string }> = []
+      let systemContainers: typeof containers = []
       if (report.docker.available) {
+        const SEP = '|||'
         const psResult = await sshService.exec(
           id,
-          'docker ps -a --format "{{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\\t{{.State}}"'
+          `docker ps -a --format '{{.Names}}${SEP}{{.Image}}${SEP}{{.Status}}${SEP}{{.Ports}}${SEP}{{.State}}'`
         )
         if (psResult.code === 0 && psResult.stdout.trim()) {
-          containers = psResult.stdout
+          const all = psResult.stdout
             .trim()
             .split('\n')
             .map((line) => {
-              const [name, image, status, ports, state] = line.split('\t')
+              const [name, image, status, ports, state] = line.split(SEP)
               return { name, image, status, ports: ports || '', state }
             })
-            .filter((c) => !c.name.startsWith('ix-'))
+          containers = all.filter((c) => !c.name.startsWith('ix-'))
+          systemContainers = all.filter((c) => c.name.startsWith('ix-'))
         }
       }
 
@@ -99,6 +102,7 @@ export function registerServerIpc(
         gitVersion: report.git.version,
         diskSpace: report.diskSpace,
         containers,
+        systemContainers,
         lastChecked: new Date().toISOString()
       }
     } catch {

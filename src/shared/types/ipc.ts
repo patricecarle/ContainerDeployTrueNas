@@ -27,6 +27,23 @@ export const IPC_CHANNELS = {
   HISTORY_GET: 'history:get',
   HISTORY_CLEAR: 'history:clear',
 
+  // Apps management
+  APPS_OUTPUT: 'apps:output',
+  APPS_LIST: 'apps:list',
+  APPS_UPDATE: 'apps:update',
+  APPS_FRESH_DEPLOY: 'apps:fresh-deploy',
+  APPS_ROLLBACK: 'apps:rollback',
+  APPS_STOP_ALL: 'apps:stop-all',
+  APPS_START_ALL: 'apps:start-all',
+  APPS_LOGS: 'apps:logs',
+
+  // Transfer
+  TRANSFER_BROWSE: 'transfer:browse',
+  TRANSFER_MKDIR: 'transfer:mkdir',
+  TRANSFER_START: 'transfer:start',
+  TRANSFER_PROGRESS: 'transfer:progress',
+  TRANSFER_CANCEL: 'transfer:cancel',
+
   // Container management
   CONTAINER_START: 'container:start',
   CONTAINER_STOP: 'container:stop',

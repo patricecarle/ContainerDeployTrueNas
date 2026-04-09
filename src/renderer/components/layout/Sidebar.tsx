@@ -3,6 +3,8 @@ import {
   LayoutDashboard,
   Server,
   Rocket,
+  Boxes,
+  ArrowLeftRight,
   ScrollText,
   Settings
 } from 'lucide-react'
@@ -11,6 +13,8 @@ const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/servers', icon: Server, label: 'Servers' },
   { to: '/deploy', icon: Rocket, label: 'Deploy' },
+  { to: '/apps', icon: Boxes, label: 'Apps' },
+  { to: '/transfer', icon: ArrowLeftRight, label: 'Transfer' },
   { to: '/logs', icon: ScrollText, label: 'Logs' },
   { to: '/settings', icon: Settings, label: 'Settings' }
 ]

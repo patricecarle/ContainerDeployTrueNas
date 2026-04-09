@@ -38,6 +38,7 @@ export interface ServerStatus {
   gitVersion?: string
   diskSpace?: { path: string; available: string; used: string }
   containers?: ContainerInfo[]
+  systemContainers?: ContainerInfo[]
 }
 
 export interface CreateServerInput {

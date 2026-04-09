@@ -6,6 +6,10 @@ import { registerDeployIpc } from './ipc/deploy.ipc'
 import { registerLogIpc } from './ipc/log.ipc'
 import { registerSettingsIpc } from './ipc/settings.ipc'
 import { registerContainerIpc } from './ipc/container.ipc'
+import { registerAppsIpc } from './ipc/apps.ipc'
+import { registerTransferIpc } from './ipc/transfer.ipc'
+import { AppsService } from './services/apps-service'
+import { TransferService } from './services/transfer-service'
 import { ConfigManager } from './services/config-manager'
 import { SSHService } from './services/ssh-service'
 import { GitService } from './services/git-service'
@@ -27,6 +31,14 @@ const deployService = new DeployService(
   sshService,
   gitService,
   envDetector,
+  historyService,
+  logService,
+  configManager
+)
+const transferService = new TransferService(sshService, configManager, logService)
+const appsService = new AppsService(
+  sshService,
+  gitService,
   historyService,
   logService,
   configManager
@@ -62,6 +74,8 @@ function createWindow(): void {
   registerLogIpc(historyService)
   registerSettingsIpc(configManager)
   registerContainerIpc(sshService, configManager)
+  registerAppsIpc(appsService, sshService, configManager, mainWindow)
+  registerTransferIpc(transferService, mainWindow)
 
   // Forward log events to renderer
   logService.on('log', (entry) => {

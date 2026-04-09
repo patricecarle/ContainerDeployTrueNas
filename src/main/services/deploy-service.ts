@@ -317,7 +317,7 @@ export class DeployService extends EventEmitter {
         logMsg('Starting containers...')
         const upResult = await this.ssh.exec(
           request.serverId,
-          `cd ${shellEscape(workDir)} && ${composeCmd} up -d 2>&1`,
+          `cd ${shellEscape(workDir)} && ${composeCmd} up -d --build 2>&1`,
           {
             timeout: 600_000,
             onStdout: (data) => this.emit('log', { deployId, message: data })
@@ -481,7 +481,7 @@ export class DeployService extends EventEmitter {
             const composeCmd = 'docker compose'
             await this.ssh.exec(
               request.serverId,
-              `cd ${shellEscape(workDir)} && ${composeCmd} up -d`,
+              `cd ${shellEscape(workDir)} && ${composeCmd} up -d --build`,
               { timeout: 120_000 }
             )
           }

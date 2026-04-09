@@ -28,6 +28,7 @@ export function ServerCard({ server, status, onDelete, onEdit }: ServerCardProps
   const [logsContainer, setLogsContainer] = useState<string | null>(null)
   const [logsContent, setLogsContent] = useState('')
   const [logsLoading, setLogsLoading] = useState(false)
+  const [expandSystemContainers, setExpandSystemContainers] = useState(false)
 
   const handleTest = async () => {
     setTesting(true)
@@ -96,6 +97,8 @@ export function ServerCard({ server, status, onDelete, onEdit }: ServerCardProps
 
   const containers = status?.containers ?? []
   const runningCount = containers.filter((c) => c.state === 'running').length
+  const systemContainers = status?.systemContainers ?? []
+  const systemRunningCount = systemContainers.filter((c) => c.state === 'running').length
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
@@ -185,6 +188,45 @@ export function ServerCard({ server, status, onDelete, onEdit }: ServerCardProps
           {expandContainers && (
             <div className="max-h-72 space-y-1.5 overflow-y-auto">
               {containers.map((c) => (
+                <ContainerRow
+                  key={c.name}
+                  container={c}
+                  serverHost={server.host}
+                  serverId={server.id}
+                  actionLoading={actionLoading}
+                  logsOpen={logsContainer === c.name}
+                  logsContent={logsContent}
+                  logsLoading={logsLoading}
+                  onAction={containerAction}
+                  onViewLogs={viewLogs}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TrueNAS system containers */}
+      {status?.online && systemContainers.length > 0 && (
+        <div className="mt-3">
+          <button
+            onClick={() => setExpandSystemContainers(!expandSystemContainers)}
+            className="mb-1.5 flex w-full items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400"
+          >
+            <span className="flex items-center gap-1.5">
+              <Server className="h-3.5 w-3.5" />
+              TrueNAS Apps ({systemRunningCount}/{systemContainers.length} running)
+            </span>
+            {expandSystemContainers ? (
+              <ChevronUp className="h-3.5 w-3.5 text-gray-400" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+            )}
+          </button>
+
+          {expandSystemContainers && (
+            <div className="max-h-48 space-y-1.5 overflow-y-auto">
+              {systemContainers.map((c) => (
                 <ContainerRow
                   key={c.name}
                   container={c}
